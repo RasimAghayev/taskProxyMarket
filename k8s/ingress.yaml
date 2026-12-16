@@ -1,14 +1,15 @@
-apiVersion: networking.k8s.io/v1beta1
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: taskProxyMarket-ingress
-  annotations:
-    ingress.kubernetes.io/rewrite-target: /
+  name: task-proxy-market
 spec:
   rules:
     - http:
         paths:
           - path: /
+            pathType: Prefix
             backend:
-              serviceName: taskProxyMarket
-              servicePort: 80
+              service:
+                name: task-proxy-market
+                port:
+                  number: 80

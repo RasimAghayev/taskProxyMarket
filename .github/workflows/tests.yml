@@ -19,16 +19,21 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.1]
+        php: ['8.4', '8.5']
 
     name: PHP ${{ matrix.php }}
 
+    env:
+      # Process variables win over .env, so the suite runs on a file-based SQLite database.
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
@@ -40,8 +45,15 @@ jobs:
       - name: Copy environment file
         run: cp .env.example .env
 
-      - name: Generate app key
-        run: php artisan key:generate
+      - name: Generate app and JWT keys
+        run: |
+          php artisan key:generate
+          php artisan jwt:secret --force
+
+      - name: Prepare the database
+        run: |
+          touch database/database.sqlite
+          php artisan migrate:fresh --seed --force
 
       - name: Execute tests
         run: vendor/bin/phpunit

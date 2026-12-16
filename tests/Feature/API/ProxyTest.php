@@ -115,15 +115,23 @@ class ProxyTest extends TestCase
         $response = $this->withHeaders([
             'Authorization' => 'Bearer '. $token,
         ])->json('PUT','api/v1/proxies/'.$id,[
-            'name' => 'Test category 2',
-            'description' => 'Test category 2',
-            'parent_id' => 2,
+            'id' => $id,
+            'proxyIP' => '205.3.70.73',
+            'proxyPort' => 47894,
+            'proxyLogin' => 'ole04',
+            'proxyPassword' => 'updated-secret',
         ]);
 
         //Write the response in laravel.log
         \Log::info(1, [$response->getContent()]);
 
         $response->assertStatus(200);
+        $this->assertDatabaseHas('proxies', [
+            'id' => $id,
+            'ip' => '205.3.70.73',
+            'port' => 47894,
+            'login' => 'ole04',
+        ]);
     }
     /**
      * test delte category.
